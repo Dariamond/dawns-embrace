@@ -31,6 +31,7 @@ export function ProductRow({ product }: { product: AdminProduct }) {
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(product.name);
   const [description, setDescription] = useState(product.description);
+  const [dialColor, setDialColor] = useState(product.dialColor);
   const [priceNaira, setPriceNaira] = useState(
     (product.priceKobo / 100).toString(),
   );
@@ -75,6 +76,10 @@ export function ProductRow({ product }: { product: AdminProduct }) {
       setError("Description is required.");
       return;
     }
+    if (!dialColor.trim()) {
+      setError("Dial color is required.");
+      return;
+    }
 
     setBusy(true);
     try {
@@ -84,6 +89,7 @@ export function ProductRow({ product }: { product: AdminProduct }) {
         body: JSON.stringify({
           name,
           description: description.trim(),
+          dialColor: dialColor.trim(),
           priceKobo: Math.round(price * 100),
           compareAtPriceKobo,
           stock: stockNum,
@@ -328,7 +334,15 @@ export function ProductRow({ product }: { product: AdminProduct }) {
             className="mt-2 w-full min-w-[12rem] rounded border border-gray-300 px-2 py-1 text-sm text-gray-900"
           />
         </td>
-        <td className="px-4 py-3 text-sm text-gray-500">{product.dialColor}</td>
+        <td className="px-4 py-3">
+          <input
+            value={dialColor}
+            onChange={(e) => setDialColor(e.target.value)}
+            placeholder="Dial color"
+            aria-label="Dial color"
+            className="w-24 rounded border border-gray-300 px-2 py-1 text-sm text-gray-900"
+          />
+        </td>
         <td className="px-4 py-3">
           <input
             type="number"
