@@ -18,6 +18,7 @@ type Fields = {
   description: string;
   dialColor: string;
   priceNaira: string;
+  compareAtPriceNaira: string;
   stock: string;
 };
 
@@ -26,6 +27,7 @@ const EMPTY: Fields = {
   description: "",
   dialColor: "",
   priceNaira: "",
+  compareAtPriceNaira: "",
   stock: "",
 };
 
@@ -57,6 +59,18 @@ export function ProductForm() {
       setError("Enter a valid stock quantity.");
       return;
     }
+    const hasOldPrice = fields.compareAtPriceNaira.trim() !== "";
+    const oldPriceNaira = Number(fields.compareAtPriceNaira);
+    if (hasOldPrice) {
+      if (!Number.isFinite(oldPriceNaira) || oldPriceNaira <= 0) {
+        setError("Enter a valid old price.");
+        return;
+      }
+      if (Math.round(oldPriceNaira * 100) <= Math.round(priceNaira * 100)) {
+        setError("Old price must be higher than the current price.");
+        return;
+      }
+    }
     if (!file) {
       setError("Choose a product image.");
       return;
@@ -82,6 +96,9 @@ export function ProductForm() {
           dialColor: fields.dialColor,
           // Prices are stored as integer kobo (NGN minor unit).
           priceKobo: Math.round(priceNaira * 100),
+          ...(hasOldPrice
+            ? { compareAtPriceKobo: Math.round(oldPriceNaira * 100) }
+            : {}),
           stock,
           imageUrl,
           imagePublicId,
@@ -141,20 +158,30 @@ export function ProductForm() {
           onChange={(v) => update("dialColor", v)}
         />
         <TextField
+          id="stock"
+          label="Stock"
+          type="number"
+          value={fields.stock}
+          onChange={(v) => update("stock", v)}
+        />
+      </div>
+      <div className="grid grid-cols-2 gap-4">
+        <TextField
           id="price"
           label="Price (₦)"
           type="number"
           value={fields.priceNaira}
           onChange={(v) => update("priceNaira", v)}
         />
+        <TextField
+          id="compareAtPrice"
+          label="Old price (₦)"
+          type="number"
+          required={false}
+          value={fields.compareAtPriceNaira}
+          onChange={(v) => update("compareAtPriceNaira", v)}
+        />
       </div>
-      <TextField
-        id="stock"
-        label="Stock"
-        type="number"
-        value={fields.stock}
-        onChange={(v) => update("stock", v)}
-      />
       <div>
         <label
           htmlFor="image"
@@ -221,12 +248,14 @@ function TextField({
   value,
   onChange,
   type = "text",
+  required = true,
 }: {
   id: string;
   label: string;
   value: string;
   onChange: (value: string) => void;
   type?: string;
+  required?: boolean;
 }) {
   return (
     <div>
@@ -236,7 +265,7 @@ function TextField({
       <input
         id={id}
         type={type}
-        required
+        required={required}
         step={type === "number" ? "any" : undefined}
         value={value}
         onChange={(e) => onChange(e.target.value)}

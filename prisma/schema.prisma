@@ -72,6 +72,7 @@ model Product {
   dialColor     String // e.g. "Blue", "Green"
   category      String      @default("watch") // flexible for future product types
   priceKobo     Int // price in kobo (NGN minor unit)
+  compareAtPriceKobo Int? // optional old price in kobo (display-only, shown struck through)
   stock         Int         @default(0)
   imageUrl      String // Cloudinary URL
   imagePublicId String? // Cloudinary public id (for deletion)

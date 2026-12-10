@@ -65,6 +65,7 @@ export default async function AdminProductsPage() {
                         description: product.description,
                         dialColor: product.dialColor,
                         priceKobo: product.priceKobo,
+                        compareAtPriceKobo: product.compareAtPriceKobo,
                         stock: product.stock,
                         isActive: product.isActive,
                         imageUrl: product.imageUrl,

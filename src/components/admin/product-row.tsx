@@ -18,6 +18,7 @@ export type AdminProduct = {
   description: string;
   dialColor: string;
   priceKobo: number;
+  compareAtPriceKobo: number | null;
   stock: number;
   isActive: boolean;
   imageUrl: string;
@@ -32,6 +33,11 @@ export function ProductRow({ product }: { product: AdminProduct }) {
   const [description, setDescription] = useState(product.description);
   const [priceNaira, setPriceNaira] = useState(
     (product.priceKobo / 100).toString(),
+  );
+  const [oldPriceNaira, setOldPriceNaira] = useState(
+    product.compareAtPriceKobo !== null
+      ? (product.compareAtPriceKobo / 100).toString()
+      : "",
   );
   const [stock, setStock] = useState(product.stock.toString());
   const [busy, setBusy] = useState(false);
@@ -51,6 +57,20 @@ export function ProductRow({ product }: { product: AdminProduct }) {
       setError("Invalid stock.");
       return;
     }
+    // Blank old price clears it (null); otherwise it must exceed the price.
+    let compareAtPriceKobo: number | null = null;
+    if (oldPriceNaira.trim() !== "") {
+      const oldPrice = Number(oldPriceNaira);
+      if (!Number.isFinite(oldPrice) || oldPrice <= 0) {
+        setError("Invalid old price.");
+        return;
+      }
+      compareAtPriceKobo = Math.round(oldPrice * 100);
+      if (compareAtPriceKobo <= Math.round(price * 100)) {
+        setError("Old price must be higher than the current price.");
+        return;
+      }
+    }
     if (!description.trim()) {
       setError("Description is required.");
       return;
@@ -65,6 +85,7 @@ export function ProductRow({ product }: { product: AdminProduct }) {
           name,
           description: description.trim(),
           priceKobo: Math.round(price * 100),
+          compareAtPriceKobo,
           stock: stockNum,
         }),
       });
@@ -316,6 +337,17 @@ export function ProductRow({ product }: { product: AdminProduct }) {
             onChange={(e) => setPriceNaira(e.target.value)}
             className="w-24 rounded border border-gray-300 px-2 py-1 text-sm text-gray-900"
           />
+          <label className="mt-2 block text-xs text-gray-500">
+            Old price (₦)
+            <input
+              type="number"
+              step="any"
+              value={oldPriceNaira}
+              onChange={(e) => setOldPriceNaira(e.target.value)}
+              placeholder="None"
+              className="mt-0.5 w-24 rounded border border-gray-300 px-2 py-1 text-sm text-gray-900"
+            />
+          </label>
         </td>
         <td className="px-4 py-3">
           <input
@@ -363,6 +395,12 @@ export function ProductRow({ product }: { product: AdminProduct }) {
       </td>
       <td className="px-4 py-3 text-sm text-gray-500">{product.dialColor}</td>
       <td className="px-4 py-3 text-sm text-gray-900">
+        {product.compareAtPriceKobo !== null &&
+          product.compareAtPriceKobo > product.priceKobo && (
+            <span className="block text-xs text-gray-400 line-through">
+              {formatKobo(product.compareAtPriceKobo)}
+            </span>
+          )}
         {formatKobo(product.priceKobo)}
       </td>
       <td className="px-4 py-3 text-sm text-gray-900">{product.stock}</td>

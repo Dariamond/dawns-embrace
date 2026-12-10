@@ -46,12 +46,25 @@ export const productSchema = z.object({
     .number()
     .int("Price must be an integer number of kobo.")
     .positive("Price must be greater than zero."),
+  compareAtPriceKobo: z
+    .number()
+    .int("Old price must be an integer number of kobo.")
+    .positive("Old price must be greater than zero.")
+    .optional(),
   stock: z.number().int().min(0, "Stock cannot be negative."),
   imageUrl: z.string().trim().url("Image URL must be a valid URL."),
   imagePublicId: z.string().trim().max(200).optional(),
   isActive: z.boolean().optional(),
   subImages: z.array(productImageSchema).max(10).optional(),
-});
+}).refine(
+  (data) =>
+    data.compareAtPriceKobo === undefined ||
+    data.compareAtPriceKobo > data.priceKobo,
+  {
+    message: "Old price must be higher than the current price.",
+    path: ["compareAtPriceKobo"],
+  },
+);
 export type ProductInput = z.infer<typeof productSchema>;
 
 // Partial update schema for admin edits (price/name/stock/isActive, etc.).
@@ -66,6 +79,11 @@ export const productUpdateSchema = z
       .number()
       .int("Price must be an integer number of kobo.")
       .positive("Price must be greater than zero."),
+    compareAtPriceKobo: z
+      .number()
+      .int("Old price must be an integer number of kobo.")
+      .positive("Old price must be greater than zero.")
+      .nullable(),
     stock: z.number().int().min(0, "Stock cannot be negative."),
     imageUrl: z.string().trim().url("Image URL must be a valid URL."),
     imagePublicId: z.string().trim().max(200).nullable(),

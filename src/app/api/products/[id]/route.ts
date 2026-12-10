@@ -62,6 +62,25 @@ export async function PATCH(
     return NextResponse.json({ error: "Product not found." }, { status: 404 });
   }
 
+  // Old price must stay above the effective selling price. Check when either
+  // field changes (a price drop can't leave a lower stored old price either).
+  const effectivePrice = parsed.data.priceKobo ?? existing.priceKobo;
+  const effectiveOld =
+    parsed.data.compareAtPriceKobo !== undefined
+      ? parsed.data.compareAtPriceKobo
+      : existing.compareAtPriceKobo;
+  if (
+    (parsed.data.compareAtPriceKobo !== undefined ||
+      parsed.data.priceKobo !== undefined) &&
+    effectiveOld !== null &&
+    effectiveOld <= effectivePrice
+  ) {
+    return NextResponse.json(
+      { error: "Old price must be higher than the current price." },
+      { status: 400 },
+    );
+  }
+
   const product = await prisma.product.update({
     where: { id },
     data: parsed.data,

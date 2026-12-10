@@ -60,6 +60,7 @@ export async function POST(request: Request) {
       dialColor: data.dialColor,
       category: data.category,
       priceKobo: data.priceKobo,
+      compareAtPriceKobo: data.compareAtPriceKobo ?? null,
       stock: data.stock,
       imageUrl: data.imageUrl,
       imagePublicId: data.imagePublicId ?? null,
