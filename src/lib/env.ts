@@ -2,8 +2,10 @@
 // Required vars throw a clear error at the point of use (not at module import),
 // so that build-time code paths that never touch a given var don't break.
 
+// Values are trimmed: a stray space or newline pasted into a hosting dashboard
+// (Vercel) is invisible but breaks API keys, e.g. Cloudinary's "Invalid api_key".
 function required(name: string): string {
-  const value = process.env[name];
+  const value = process.env[name]?.trim();
   if (!value) {
     throw new Error(
       `Missing required environment variable "${name}". ` +
@@ -14,7 +16,7 @@ function required(name: string): string {
 }
 
 function optional(name: string): string | undefined {
-  return process.env[name] || undefined;
+  return process.env[name]?.trim() || undefined;
 }
 
 export const env = {
