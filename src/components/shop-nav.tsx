@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { SignOutButton } from "@/components/sign-out-button";
+import { SocialLinks } from "@/components/social-icons";
 import { useCart } from "@/lib/cart-context";
 
 /** Storefront top navigation: inline links on desktop, hamburger menu on mobile. */
@@ -129,6 +130,10 @@ export function ShopNav() {
                 Sign in
               </Link>
             ) : null}
+            <div className="mt-3 flex items-center gap-3 border-t border-gulf-blue/10 px-2 pt-4">
+              <span className="text-sm text-gray-500">Follow us</span>
+              <SocialLinks itemClassName="text-gulf-blue hover:bg-gulf-blue hover:text-brand-white" />
+            </div>
           </div>
         </div>
       )}
