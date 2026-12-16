@@ -130,3 +130,9 @@ export const orderStatusSchema = z.object({
   note: z.string().trim().max(500).optional(),
 });
 export type OrderStatusInput = z.infer<typeof orderStatusSchema>;
+
+// Role change for admin user management (make someone an admin / remove it).
+export const userRoleUpdateSchema = z.object({
+  role: z.enum(["CUSTOMER", "ADMIN"]),
+});
+export type UserRoleUpdateInput = z.infer<typeof userRoleUpdateSchema>;
