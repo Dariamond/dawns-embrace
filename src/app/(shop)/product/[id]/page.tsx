@@ -87,6 +87,53 @@ export default async function ProductDetailPage({
           </div>
         </div>
       </div>
+
+      <section className="mt-10 rounded-xl bg-brand-white p-6 shadow-sm">
+        <h2 className="text-xl font-bold text-gulf-blue">Specifications</h2>
+        <dl className="mt-4 grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-2">
+          {[
+            ["Case", "Stainless Steel"],
+            ["Case material", "Alloy"],
+            ["Clasp type", "Butterfly Clasp"],
+            ["Case size", "40mm"],
+            ["Case thickness", "10mm"],
+            ["Movement", "Quartz Movement"],
+            ["Glass type", "Sapphire Crystal"],
+            ["Water resistance", "3 BAR"],
+            ["Dial color", product.dialColor],
+            ["Weight", "130g"],
+            ["Strap", "Silver Steel"],
+            ["Strap width", "22mm"],
+          ].map(([label, value]) => (
+            <div
+              key={label}
+              className="flex justify-between gap-4 border-b border-gray-100 py-2 text-sm"
+            >
+              <dt className="text-gray-500">{label}</dt>
+              <dd className="font-medium text-gray-800">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <section className="mt-6 rounded-xl bg-brand-white p-6 shadow-sm">
+        <h2 className="text-xl font-bold text-gulf-blue">
+          Shipping &amp; Delivery
+        </h2>
+        <ul className="mt-4 space-y-2 text-sm text-gray-700">
+          <li>Delivery time depends on your location.</li>
+          <li>
+            <span className="font-medium">Akure:</span> within 24 hours.
+          </li>
+          <li>
+            <span className="font-medium">Rest of Nigeria:</span> 2-3 business
+            days.
+          </li>
+          <li>
+            All orders are processed immediately once payment is confirmed.
+          </li>
+        </ul>
+      </section>
     </main>
   );
 }
