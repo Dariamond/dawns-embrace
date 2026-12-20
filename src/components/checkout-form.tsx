@@ -192,7 +192,6 @@ export function CheckoutForm() {
             value={contactEmail}
             onChange={setContactEmail}
             autoComplete="email"
-            required={false}
           />
             <Field
               id="postalCode"
