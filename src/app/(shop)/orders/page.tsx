@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 
+import { StatusBadge } from "@/components/status-badge";
 import { formatKobo } from "@/lib/money";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/session";
@@ -12,7 +13,7 @@ export default async function OrdersPage() {
   const user = await requireUser();
 
   const orders = await prisma.order.findMany({
-    where: { userId: user.id },
+    where: { userId: user.id, NOT: { status: "PENDING" } },
     orderBy: { createdAt: "desc" },
   });
 
@@ -50,9 +51,9 @@ export default async function OrdersPage() {
                   <p className="font-semibold text-persian-blue">
                     {formatKobo(order.totalKobo)}
                   </p>
-                  <p className="text-xs font-medium uppercase tracking-wide text-gray-500">
-                    {order.status}
-                  </p>
+                  <div className="mt-1">
+                    <StatusBadge status={order.status} />
+                  </div>
                 </div>
               </Link>
             </li>

@@ -1,14 +1,17 @@
-"use client";
+'use client';
 
 // Checkout form: collects the shipping address, shows a SERVER-recomputed order
 // summary (via the getOrderSummary server action — never trusts client prices),
 // and starts a Paystack payment by posting the cart to /api/checkout.
 
-import { useEffect, useState } from "react";
+import { useEffect, useState } from 'react';
 
-import { getOrderSummary, type SummaryResult } from "@/app/(shop)/checkout/actions";
-import { useCart } from "@/lib/cart-context";
-import { formatKobo } from "@/lib/money";
+import {
+  getOrderSummary,
+  type SummaryResult,
+} from '@/app/(shop)/checkout/actions';
+import { useCart } from '@/lib/cart-context';
+import { formatKobo } from '@/lib/money';
 
 type AddressFields = {
   fullName: string;
@@ -21,17 +24,17 @@ type AddressFields = {
 };
 
 const EMPTY_ADDRESS: AddressFields = {
-  fullName: "",
-  phone: "",
-  street: "",
-  city: "",
-  state: "",
-  country: "Nigeria",
-  postalCode: "",
+  fullName: '',
+  phone: '',
+  street: '',
+  city: '',
+  state: '',
+  country: 'Nigeria',
+  postalCode: '',
 };
 
 export function CheckoutForm() {
-  const { items, clear } = useCart();
+  const { items } = useCart();
 
   const [address, setAddress] = useState<AddressFields>(EMPTY_ADDRESS);
   const [summary, setSummary] = useState<SummaryResult | null>(null);
@@ -77,9 +80,9 @@ export function CheckoutForm() {
 
     try {
       // 1. Save the shipping address.
-      const addrRes = await fetch("/api/addresses", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
+      const addrRes = await fetch('/api/addresses', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           ...address,
           postalCode: address.postalCode || undefined,
@@ -88,15 +91,15 @@ export function CheckoutForm() {
       });
       const addrData = await addrRes.json();
       if (!addrRes.ok) {
-        setError(addrData?.error ?? "Could not save your address.");
+        setError(addrData?.error ?? 'Could not save your address.');
         setSubmitting(false);
         return;
       }
 
       // 2. Create the order + init Paystack (server recomputes the total).
-      const checkoutRes = await fetch("/api/checkout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
+      const checkoutRes = await fetch('/api/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           items: items.map((i) => ({
             productId: i.productId,
@@ -107,16 +110,16 @@ export function CheckoutForm() {
       });
       const checkoutData = await checkoutRes.json();
       if (!checkoutRes.ok || !checkoutData?.authorizationUrl) {
-        setError(checkoutData?.error ?? "Could not start payment.");
+        setError(checkoutData?.error ?? 'Could not start payment.');
         setSubmitting(false);
         return;
       }
 
-      // 3. Clear the local cart and redirect to Paystack hosted checkout.
-      clear();
+      // 3. Redirect to Paystack hosted checkout WITHOUT clearing the cart.
+      // The cart is cleared only after payment is confirmed in the callback page.
       window.location.href = checkoutData.authorizationUrl;
     } catch {
-      setError("Network error. Please try again.");
+      setError('Network error. Please try again.');
       setSubmitting(false);
     }
   }
@@ -140,21 +143,21 @@ export function CheckoutForm() {
             id="fullName"
             label="Full name"
             value={address.fullName}
-            onChange={(v) => updateField("fullName", v)}
+            onChange={(v) => updateField('fullName', v)}
             autoComplete="name"
           />
           <Field
             id="phone"
             label="Phone"
             value={address.phone}
-            onChange={(v) => updateField("phone", v)}
+            onChange={(v) => updateField('phone', v)}
             autoComplete="tel"
           />
           <Field
             id="street"
             label="Street"
             value={address.street}
-            onChange={(v) => updateField("street", v)}
+            onChange={(v) => updateField('street', v)}
             autoComplete="address-line1"
           />
           <div className="grid grid-cols-2 gap-4">
@@ -162,14 +165,14 @@ export function CheckoutForm() {
               id="city"
               label="City"
               value={address.city}
-              onChange={(v) => updateField("city", v)}
+              onChange={(v) => updateField('city', v)}
               autoComplete="address-level2"
             />
             <Field
               id="state"
               label="State"
               value={address.state}
-              onChange={(v) => updateField("state", v)}
+              onChange={(v) => updateField('state', v)}
               autoComplete="address-level1"
             />
           </div>
@@ -178,14 +181,14 @@ export function CheckoutForm() {
               id="country"
               label="Country"
               value={address.country}
-              onChange={(v) => updateField("country", v)}
+              onChange={(v) => updateField('country', v)}
               autoComplete="country-name"
             />
             <Field
               id="postalCode"
               label="Postal code (optional)"
               value={address.postalCode}
-              onChange={(v) => updateField("postalCode", v)}
+              onChange={(v) => updateField('postalCode', v)}
               required={false}
               autoComplete="postal-code"
             />
@@ -255,10 +258,10 @@ export function CheckoutForm() {
           disabled={!canPay}
           className="mt-6 w-full rounded-lg bg-persian-blue py-3 font-medium text-brand-white transition hover:bg-gulf-blue disabled:opacity-60"
         >
-          {submitting ? "Starting payment…" : "Pay with Paystack"}
+          {submitting ? 'Starting payment…' : 'Pay with Paystack'}
         </button>
         <p className="mt-2 text-center text-xs text-gray-500">
-          Payment is processed securely by Paystack (test mode).
+          Payment is processed securely by Paystack.
         </p>
       </section>
     </form>

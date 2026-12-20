@@ -8,11 +8,13 @@ import { ORDER_STATUS_TRANSITIONS } from "@/lib/orders";
 import { prisma } from "@/lib/prisma";
 
 import { OrderActions } from "@/components/admin/order-actions";
+import { StatusBadge } from "@/components/status-badge";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminOrdersPage() {
   const orders = await prisma.order.findMany({
+    where: { NOT: { status: "PENDING" } },
     orderBy: { createdAt: "desc" },
     include: {
       items: true,
@@ -56,9 +58,7 @@ export default async function AdminOrdersPage() {
                   </p>
                 </div>
                 <div className="text-right">
-                  <span className="inline-block rounded-full bg-gulf-blue/10 px-3 py-1 text-xs font-semibold text-gulf-blue">
-                    {order.status}
-                  </span>
+                  <StatusBadge status={order.status} />
                   <p className="mt-1 text-sm font-bold text-persian-blue">
                     {formatKobo(order.totalKobo)}
                   </p>

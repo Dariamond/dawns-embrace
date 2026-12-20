@@ -8,6 +8,8 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 
+import { useCart } from "@/lib/cart-context";
+
 type CallbackState =
   | { kind: "checking" }
   | { kind: "success"; orderId?: string }
@@ -18,6 +20,7 @@ function CallbackInner() {
   const searchParams = useSearchParams();
   const reference =
     searchParams.get("reference") ?? searchParams.get("trxref") ?? "";
+  const { clear } = useCart();
 
   const [state, setState] = useState<CallbackState>({ kind: "checking" });
 
@@ -37,6 +40,8 @@ function CallbackInner() {
         if (cancelled) return;
 
         if (res.ok && data?.paid) {
+          // Payment confirmed — now safe to clear the cart.
+          clear();
           setState({ kind: "success", orderId: data.orderId });
         } else if (res.ok && !data?.paid) {
           setState({ kind: "pending" });
