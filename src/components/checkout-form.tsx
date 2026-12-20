@@ -150,11 +150,10 @@ export function CheckoutForm() {
           />
           <Field
             id="contactEmail"
-            label="Contact email (optional)"
+            label="Contact email"
             value={contactEmail}
             onChange={setContactEmail}
             autoComplete="email"
-            required={false}
           />
           <Field
             id="phone"
