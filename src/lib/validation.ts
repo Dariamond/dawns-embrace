@@ -136,3 +136,10 @@ export const userRoleUpdateSchema = z.object({
   role: z.enum(["CUSTOMER", "ADMIN"]),
 });
 export type UserRoleUpdateInput = z.infer<typeof userRoleUpdateSchema>;
+
+// Contact email collected at checkout (order updates are sent here).
+export const contactEmailSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .email("Enter a valid email address.");

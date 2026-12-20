@@ -100,7 +100,8 @@ model Order {
   user          User               @relation(fields: [userId], references: [id])
   items         OrderItem[]
   addressId     String?
-  address       Address?           @relation(fields: [addressId], references: [id])
+  address Address? @relation(fields: [addressId], references: [id])
+  contactEmail String? // email entered at checkout (guest / alternate contact)
   status        OrderStatus        @default(PENDING)
   totalKobo     Int
   paystackRef   String?            @unique // transaction reference

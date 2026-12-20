@@ -102,6 +102,7 @@ export async function createOrder(
   userId: string,
   items: CartLineInput[],
   addressId: string | null,
+  contactEmail?: string,
 ) {
   const { lines, totalKobo } = await summarizeCart(items);
 
@@ -119,6 +120,7 @@ export async function createOrder(
     data: {
       userId,
       addressId: addressId ?? undefined,
+      contactEmail: contactEmail ?? null,
       status: "PENDING",
       totalKobo,
       items: {
@@ -217,6 +219,7 @@ export async function markOrderPaid(
       title: "Payment received",
       body: "We've received your payment and your order is now being processed.",
       orderId: order.id,
+      to: order.contactEmail ?? undefined,
     });
     await notifyAdminNewOrder({
       id: order.id,

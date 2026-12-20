@@ -11,12 +11,14 @@ import { createOrder, type CartLineInput } from "@/lib/orders";
 import { initTransaction } from "@/lib/paystack";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/session";
+import { contactEmailSchema } from "@/lib/validation";
 
 export const dynamic = "force-dynamic";
 
 type CheckoutBody = {
   items?: unknown;
   addressId?: unknown;
+  contactEmail?: unknown;
 };
 
 function parseItems(raw: unknown): CartLineInput[] {
@@ -78,6 +80,19 @@ export async function POST(req: Request) {
   const addressId =
     typeof body.addressId === "string" && body.addressId ? body.addressId : null;
 
+  // Optional contact email entered at checkout; must be valid when provided.
+  let contactEmail: string | undefined;
+  if (typeof body.contactEmail === "string" && body.contactEmail.trim()) {
+    const parsedEmail = contactEmailSchema.safeParse(body.contactEmail);
+    if (!parsedEmail.success) {
+      return NextResponse.json(
+        { error: "Enter a valid contact email." },
+        { status: 400 },
+      );
+    }
+    contactEmail = parsedEmail.data;
+  }
+
   // Validate the address belongs to this user (if provided).
   if (addressId) {
     const owned = await prisma.address.findFirst({
@@ -95,7 +110,7 @@ export async function POST(req: Request) {
   // Create the order with server-recomputed prices/totals (never trusts client).
   let order;
   try {
-    order = await createOrder(user.id, items, addressId);
+    order = await createOrder(user.id, items, addressId, contactEmail);
   } catch (error) {
     return NextResponse.json(
       {

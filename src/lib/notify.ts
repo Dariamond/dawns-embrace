@@ -11,6 +11,8 @@ export type NotifyInput = {
   title: string;
   body: string;
   orderId?: string;
+  /** Send the email here instead of the account email (e.g. checkout contact). */
+  to?: string;
 };
 
 function notificationHtml(title: string, body: string): string {
@@ -27,7 +29,7 @@ function notificationHtml(title: string, body: string): string {
  */
 export async function notify(
   userId: string,
-  { title, body, orderId }: NotifyInput,
+  { title, body, orderId, to }: NotifyInput,
 ): Promise<void> {
   try {
     await prisma.notification.create({
@@ -39,18 +41,22 @@ export async function notify(
   }
 
   try {
-    const user = await prisma.user.findUnique({
-      where: { id: userId },
-      select: { email: true },
-    });
-    if (user?.email) {
+    const recipient =
+      to ??
+      (
+        await prisma.user.findUnique({
+          where: { id: userId },
+          select: { email: true },
+        })
+      )?.email;
+    if (recipient) {
       const result = await sendEmail({
-        to: user.email,
+        to: recipient,
         subject: title,
         html: notificationHtml(title, body),
       });
       if (!result.ok) {
-        console.error(`[notify] email to ${user.email} failed: ${result.error}`);
+        console.error(`[notify] email to ${recipient} failed: ${result.error}`);
       }
     }
   } catch (error) {

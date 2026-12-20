@@ -37,6 +37,7 @@ export function CheckoutForm() {
   const { items } = useCart();
 
   const [address, setAddress] = useState<AddressFields>(EMPTY_ADDRESS);
+  const [contactEmail, setContactEmail] = useState('');
   const [summary, setSummary] = useState<SummaryResult | null>(null);
   const [loadingSummary, setLoadingSummary] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -106,6 +107,7 @@ export function CheckoutForm() {
             quantity: i.quantity,
           })),
           addressId: addrData?.address?.id,
+          contactEmail: contactEmail || undefined,
         }),
       });
       const checkoutData = await checkoutRes.json();
@@ -184,6 +186,14 @@ export function CheckoutForm() {
               onChange={(v) => updateField('country', v)}
               autoComplete="country-name"
             />
+          <Field
+            id="contactEmail"
+            label="Contact email (optional)"
+            value={contactEmail}
+            onChange={setContactEmail}
+            autoComplete="email"
+            required={false}
+          />
             <Field
               id="postalCode"
               label="Postal code (optional)"
