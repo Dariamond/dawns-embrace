@@ -10,6 +10,8 @@ export type InitTransactionInput = {
   amountKobo: number;
   reference: string;
   metadata?: Record<string, unknown>;
+  /** Where Paystack redirects the browser after the hosted checkout. */
+  callbackUrl?: string;
 };
 
 export type InitTransactionResult =
@@ -43,6 +45,7 @@ export async function initTransaction(
         amount: input.amountKobo, // kobo
         reference: input.reference,
         metadata: input.metadata ?? {},
+        ...(input.callbackUrl ? { callback_url: input.callbackUrl } : {}),
       }),
       cache: "no-store",
     });

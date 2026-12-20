@@ -126,11 +126,16 @@ export async function POST(req: Request) {
 
   const reference = `DE-${order.id}-${randomUUID()}`;
 
+  // Paystack must redirect the browser back here (the callback page that
+  // verifies the reference and clears the cart on success).
+  const callbackUrl = `${new URL(env.nextAuthUrl).origin}/checkout/callback`;
+
   const init = await initTransaction({
     email: user.email,
     amountKobo: order.totalKobo,
     reference,
     metadata: { orderId: order.id },
+    callbackUrl,
   });
 
   if (!init.ok) {
