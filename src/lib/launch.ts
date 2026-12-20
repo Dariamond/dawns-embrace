@@ -3,10 +3,10 @@
 // shop. To change the date, edit LAUNCH_AT_ISO and LAUNCH_LABEL and redeploy.
 // Setting a date in the past opens the store immediately.
 //
-// 16:00 (4:00 PM) WAT = West Africa Time (Africa/Lagos), UTC+1, no daylight saving.
-export const LAUNCH_AT_ISO = "2026-12-20T16:00:00+01:00";
+// 17:30 (5:30 PM) WAT = West Africa Time (Africa/Lagos), UTC+1, no daylight saving.
+export const LAUNCH_AT_ISO = "2026-12-20T17:30:00+01:00";
 export const LAUNCH_AT_MS = Date.parse(LAUNCH_AT_ISO);
-export const LAUNCH_LABEL = "20 December 2026 · 4:00 PM WAT";
+export const LAUNCH_LABEL = "20 December 2026 · 5:30 PM WAT";
 
 /** True once the launch time has passed. Uses the server clock when called on the server. */
 export function isLaunched(nowMs: number = Date.now()): boolean {
