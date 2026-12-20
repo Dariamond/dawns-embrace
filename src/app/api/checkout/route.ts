@@ -80,21 +80,18 @@ export async function POST(req: Request) {
   const addressId =
     typeof body.addressId === "string" && body.addressId ? body.addressId : null;
 
-  // Required contact email entered at checkout.
-  if (typeof body.contactEmail !== "string" || !body.contactEmail.trim()) {
-    return NextResponse.json(
-      { error: "Contact email is required." },
-      { status: 400 },
-    );
+  // Optional contact email entered at checkout; must be valid when provided.
+  let contactEmail: string | undefined;
+  if (typeof body.contactEmail === "string" && body.contactEmail.trim()) {
+    const parsedEmail = contactEmailSchema.safeParse(body.contactEmail);
+    if (!parsedEmail.success) {
+      return NextResponse.json(
+        { error: "Enter a valid contact email." },
+        { status: 400 },
+      );
+    }
+    contactEmail = parsedEmail.data;
   }
-  const parsedEmail = contactEmailSchema.safeParse(body.contactEmail);
-  if (!parsedEmail.success) {
-    return NextResponse.json(
-      { error: "Enter a valid contact email." },
-      { status: 400 },
-    );
-  }
-  const contactEmail: string = parsedEmail.data;
 
   // Validate the address belongs to this user (if provided).
   if (addressId) {

@@ -149,6 +149,14 @@ export function CheckoutForm() {
             autoComplete="name"
           />
           <Field
+            id="contactEmail"
+            label="Contact email (optional)"
+            value={contactEmail}
+            onChange={setContactEmail}
+            autoComplete="email"
+            required={false}
+          />
+          <Field
             id="phone"
             label="Phone"
             value={address.phone}
@@ -186,13 +194,6 @@ export function CheckoutForm() {
               onChange={(v) => updateField('country', v)}
               autoComplete="country-name"
             />
-          <Field
-            id="contactEmail"
-            label="Contact email (optional)"
-            value={contactEmail}
-            onChange={setContactEmail}
-            autoComplete="email"
-          />
             <Field
               id="postalCode"
               label="Postal code (optional)"
